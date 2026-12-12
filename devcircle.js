@@ -27,6 +27,10 @@ const savedValue = read('saved', []);
 const saved = new Set(Array.isArray(savedValue) ? savedValue.filter(id => events.some(event => event.id === id)) : []);
 let category = 'All';
 let onlySaved = false;
+let onlyRecent = false;
+let returnHash = '';
+const storedRecent = read('recent',[]);
+let recent = Array.isArray(storedRecent) ? [...new Set(storedRecent.filter(id => events.some(event => event.id === id)))].slice(0,6) : [];
 let selectedEvent = null;
 let detailTrigger = null;
 const search = $('#search');
@@ -83,7 +87,11 @@ function renderCard(event) {
   open.setAttribute('aria-label','Event details: '+event.title);
   open.addEventListener('click', () => openDetails(event,open));
   foot.append(open);
-  card.append(top,meta,element('h3','',event.title),element('p','event-text',event.summary),foot);
+  const poster = element('div','poster '+event.category.toLowerCase());
+  poster.setAttribute('aria-hidden','true');
+  const glyph = {frontend:'</>',dsa:'[ i ]',showcase:'[ ▶ ]',git:'± git',devjam:'{ + }',opensource:'↗ /'};
+  poster.append(element('span','poster-code',glyph[event.id]),element('span','poster-number','LAB / '+String(events.indexOf(event)+1).padStart(2,'0')));
+  card.append(poster,top,meta,element('h3','',event.title),element('p','event-text',event.summary),foot);
   return card;
 }
 function render() {
@@ -91,8 +99,14 @@ function render() {
   const matches = events.filter(event =>
     (category === 'All' || category === event.category) &&
     (!onlySaved || saved.has(event.id)) &&
+    (!onlyRecent || recent.includes(event.id)) &&
     terms.every(term => [event.title,event.summary,event.detail,event.category,event.level].join(' ').toLowerCase().includes(term)));
   $('#saved-count').textContent = saved.size;
+  const sort = $('#event-order').value;
+  if (onlyRecent && sort === 'default') matches.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));
+  else if (sort === 'latest') matches.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+  else if (sort === 'title') matches.sort((a,b)=>a.title.localeCompare(b.title,'en'));
+  $('#clear-recent').hidden = !onlyRecent || !recent.length;
   $('#results').textContent = matches.length + (matches.length === 1 ? ' demo event' : ' demo events') + ' · sample schedule';
   if (matches.length) {
     list.replaceChildren(...matches.map(renderCard));
@@ -100,19 +114,42 @@ function render() {
     const blank = element('div','empty');
     const clear = button('text-btn','Clear filters');
     clear.addEventListener('click',() => {
-      search.value = ''; category = 'All'; onlySaved = false;
+      search.value = ''; category = 'All'; onlySaved = false; onlyRecent = false; $('#event-order').value='default';
       updateFilters(); render(); search.focus();
     });
-    blank.append(element('h3','',onlySaved && !saved.size ? 'Nothing saved yet.' : 'No matching events.'),element('p','','Clear the filters to see the full sample schedule.'),clear);
+    blank.append(element('h3','',onlySaved && !saved.size ? 'Nothing saved yet.' : onlyRecent && !recent.length ? 'No recently opened events.' : 'No matching events.'),element('p','','Clear the filters to see the full sample schedule.'),clear);
     list.replaceChildren(blank);
   }
 }
 function updateFilters() {
   $('#saved-only').setAttribute('aria-pressed',String(onlySaved));
+  $('#recent-only').setAttribute('aria-pressed',String(onlyRecent));
   document.querySelectorAll('[data-category]').forEach(control => control.setAttribute('aria-pressed',String(control.dataset.category === category)));
 }
-function openDetails(event,trigger) {
+function updateResume() {
+  const item = events.find(event=>event.id===recent[0]);
+  $('#resume-card').hidden = !item;
+  $('#resume-name').textContent = item ? item.title : '';
+}
+$('#resume-open').addEventListener('click',()=> {
+  const event=events.find(item=>item.id===recent[0]);
+  if(event) openDetails(event,$('#resume-open'));
+});
+const eventHash = id => '#event-'+id;
+function eventUrl(id) {
+  const url=new URL(location.href);
+  url.search=''; url.hash=eventHash(id);
+  return url.href;
+}
+function setHash(hash) { try { history.replaceState(history.state,'',hash || '#events'); } catch {} }
+function openDetails(event,trigger,fromLink=false) {
+  if(dialog.open) return;
+  returnHash = fromLink ? '#events' : location.hash;
+  if(!fromLink) setHash(eventHash(event.id));
+  recent = [event.id,...recent.filter(id=>id!==event.id)].slice(0,6);
+  write('recent',recent); updateResume();
   selectedEvent = event;
+  $('#copy-status').hidden = true; $('#event-share-url').hidden=true;
   detailTrigger = trigger;
   $('#detail-tag').textContent = event.category + ' / DEMO EVENT';
   $('#detail-title').textContent = event.title;
@@ -121,9 +158,45 @@ function openDetails(event,trigger) {
   dialog.showModal();
 }
 dialog.addEventListener('close', () => {
+  if(selectedEvent && location.hash===eventHash(selectedEvent.id)) setHash(returnHash);
+  const title=selectedEvent?.title;
   selectedEvent = null;
-  if (detailTrigger?.isConnected) detailTrigger.focus();
+  if(onlyRecent) {
+    const wasInList=detailTrigger && list.contains(detailTrigger);
+    render();
+    if(wasInList) {
+      const restored=[...list.querySelectorAll('.text-btn')].find(x=>x.getAttribute('aria-label')==='Event details: '+title);
+      (restored||$('#recent-only')).focus();
+      detailTrigger=null; return;
+    }
+  }
+  if(detailTrigger?.isConnected) detailTrigger.focus();
+  else if(onlyRecent) $('#recent-only').focus();
   detailTrigger = null;
+});
+$('#copy-event').addEventListener('click', async () => {
+  if(!selectedEvent) return;
+  const id=selectedEvent.id, url=eventUrl(id);
+  const status=$('#copy-status'), field=$('#event-share-url');
+  try {
+    await navigator.clipboard.writeText(url);
+    if(!dialog.open || selectedEvent?.id!==id) return;
+    status.textContent='Event link copied.';
+  } catch {
+    if(!dialog.open || selectedEvent?.id!==id) return;
+    field.value=url; field.hidden=false; field.focus(); field.select();
+    status.textContent='Select and copy this event link.';
+  }
+  status.hidden=false;
+});
+function openSharedEvent() {
+  const event=events.find(item=>location.hash===eventHash(item.id));
+  if(event && !dialog.open) openDetails(event,null,true);
+}
+window.addEventListener('hashchange', () => {
+  if(dialog.open && location.hash !== eventHash(selectedEvent?.id)) {
+    dialog.addEventListener('close',openSharedEvent,{once:true}); dialog.close();
+  } else openSharedEvent();
 });
 function foldCalendarLine(line) {
   const encoder = new TextEncoder();
@@ -159,7 +232,13 @@ $('#categories').addEventListener('click', ev => {
   if (!control) return;
   category = control.dataset.category; updateFilters(); render();
 });
-$('#saved-only').addEventListener('click',() => { onlySaved = !onlySaved; updateFilters(); render(); });
+$('#saved-only').addEventListener('click',() => { onlySaved = !onlySaved; onlyRecent=false; updateFilters(); render(); });
+$('#recent-only').addEventListener('click',() => { onlyRecent = !onlyRecent; onlySaved=false; updateFilters(); render(); });
+$('#event-order').addEventListener('change',render);
+$('#clear-recent').addEventListener('click',()=>{
+  recent=[]; write('recent',recent); updateResume(); render(); $('#recent-only').focus();
+  $('#announce').textContent='Recently opened events cleared.';
+});
 search.addEventListener('input',render);
 
 const theme = $('#theme');
@@ -205,5 +284,7 @@ function renderTrack(value, save = false) {
 renderTrack(read('track',null));
 $('#track-go').addEventListener('click',() => renderTrack(track.value,true));
 render();
+updateResume();
+openSharedEvent();
 root.classList.add('enhanced');
 for (const id of ['theme','menu','track-panel','event-controls']) $('#'+id).hidden = false;

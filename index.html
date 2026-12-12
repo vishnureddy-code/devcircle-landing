@@ -9,6 +9,7 @@
   <link rel="icon" href="./devcircle.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./devcircle.css">
   <script src="./devcircle.js" defer></script>
+  <script src="./discover.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -19,6 +20,7 @@
    <a href="#events">Events</a><a href="#projects">Projects</a><a href="#about">About</a>
   </nav>
   <div class="top-actions">
+   <button class="icon top-search" data-find type="button" aria-label="Search DevCircle" title="Search DevCircle" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
    <button id="theme" class="icon" type="button" aria-label="Switch to light theme" title="Toggle color theme" hidden><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
    <a class="btn mini top-cta" href="#contact">Find your track <span aria-hidden="true">↗</span></a>
    <button id="menu" class="icon" type="button" aria-controls="nav" aria-expanded="false" aria-label="Open navigation" hidden><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -31,7 +33,8 @@
   <p class="eyebrow"><span class="dot"></span> THE STUDENT DEV CLUB CONCEPT</p>
   <h1 id="hero-title">Build in good<br><em>company.</em></h1>
   <p class="lede">A space for curious student developers to learn by doing, ship small projects, and share what they figure out along the way.</p>
-  <div class="actions"><a class="btn" href="#events">Explore events <span aria-hidden="true">↓</span></a><a class="btn ghost" href="#projects">See what to build <span aria-hidden="true">↗</span></a></div>
+  <button class="hero-search" data-find type="button" aria-label="Search events, projects, and tracks" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Find a workshop, project, or track</span><kbd aria-hidden="true">/</kbd></button>
+  <div class="actions"><a class="btn" href="#events">Explore events <span aria-hidden="true">↓</span></a><a class="btn ghost" href="#projects">Open the Build Lab <span aria-hidden="true">↗</span></a></div>
   <p class="caption">Portfolio demo · Fictional club, real interactions.</p>
  </div>
  <div class="visual" aria-hidden="true">
@@ -56,14 +59,20 @@
 <section class="section wrap" id="events" aria-labelledby="events-title">
  <p class="eyebrow"><span class="dot"></span> 01 / THE EVENT BOARD</p>
  <div class="section-head"><h2 id="events-title">Make time to build.</h2><p>Discover sample workshops, challenges, and meetups. Save what looks interesting or try a calendar export.</p></div>
+ <aside class="resume-card" id="resume-card" aria-label="Recently opened event" hidden>
+  <div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><p id="resume-name"></p></div><button class="btn ghost" id="resume-open" type="button">Open event <span aria-hidden="true">↗</span></button>
+ </aside>
  <div id="event-controls" hidden>
   <div class="filters"><label class="search"><span class="sr">Search events</span><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Search events or skills…" autocomplete="off"></label>
-   <button id="saved-only" class="chip" type="button" aria-pressed="false">☆ Saved <span id="saved-count">0</span></button>
+   <div class="switches">
+    <button id="saved-only" class="chip" type="button" aria-pressed="false">☆ Saved <span id="saved-count">0</span></button>
+    <button id="recent-only" class="chip" type="button" aria-pressed="false">Recent</button>
+   </div>
   </div>
   <div class="chips" id="categories" aria-label="Filter events">
    <button class="chip" type="button" data-category="All" aria-pressed="true">All events</button><button class="chip" type="button" data-category="Workshop" aria-pressed="false">Workshops</button><button class="chip" type="button" data-category="Challenge" aria-pressed="false">Challenges</button><button class="chip" type="button" data-category="Meetup" aria-pressed="false">Meetups</button>
   </div>
-  <p id="results" class="caption results" role="status"></p>
+  <div class="result-row"><p id="results" class="caption results" role="status"></p><div class="results-actions"><button id="clear-recent" class="text-btn" type="button" hidden>Clear history</button><label class="sort"><span class="sr">Sort events</span><select id="event-order"><option value="default">Default order</option><option value="date">Date: earliest</option><option value="latest">Date: latest</option><option value="title">Title: A–Z</option></select></label></div></div>
  </div>
  <div id="event-list" class="cards"></div>
  <noscript><p>Enable JavaScript to browse and save demo events. The project ideas and FAQ are available below.</p></noscript>
@@ -74,9 +83,9 @@
   <p class="eyebrow"><span class="dot"></span> 02 / THE BUILD LAB</p>
   <div class="section-head"><h2 id="projects-title">Small builds.<br>Real practice.</h2><p>Pick a starting point and make it your own. These are practice briefs, not claims about completed projects.</p></div>
   <div class="cards projects">
-   <article class="project"><span class="project-code">01 / &lt;/&gt;</span><h3>Campus event finder</h3><p>Build a searchable board for student events using accessible filters and an empty state.</p><details><summary>View build brief</summary><ul><li>Render six sample events from a data array.</li><li>Combine category filters with keyword search.</li><li>Test keyboard use and a narrow screen.</li></ul></details></article>
-   <article class="project"><span class="project-code">02 / [~]</span><h3>Study session timer</h3><p>Design a focused timer with adjustable work and break blocks.</p><details><summary>View build brief</summary><ul><li>Add start, pause, and reset controls.</li><li>Record elapsed time accurately when a tab is inactive.</li><li>Offer a quiet finish indicator.</li></ul></details></article>
-   <article class="project"><span class="project-code">03 / { }</span><h3>Open-source starter</h3><p>Make a small repo easier for the next person to use.</p><details><summary>View build brief</summary><ul><li>Document setup and add a minimal working example.</li><li>Write a short guide for a first contribution.</li><li>Ask a friend to follow it without instructions from you.</li></ul></details></article>
+   <article class="project" id="project-campus"><span class="project-code">01 / &lt;/&gt;</span><h3>Campus event finder</h3><p>Build a searchable board for student events using accessible filters and an empty state.</p><details><summary>View build brief</summary><ul><li>Render six sample events from a data array.</li><li>Combine category filters with keyword search.</li><li>Test keyboard use and a narrow screen.</li></ul></details></article>
+   <article class="project" id="project-timer"><span class="project-code">02 / [~]</span><h3>Study session timer</h3><p>Design a focused timer with adjustable work and break blocks.</p><details><summary>View build brief</summary><ul><li>Add start, pause, and reset controls.</li><li>Record elapsed time accurately when a tab is inactive.</li><li>Offer a quiet finish indicator.</li></ul></details></article>
+   <article class="project" id="project-starter"><span class="project-code">03 / { }</span><h3>Open-source starter</h3><p>Make a small repo easier for the next person to use.</p><details><summary>View build brief</summary><ul><li>Document setup and add a minimal working example.</li><li>Write a short guide for a first contribution.</li><li>Ask a friend to follow it without instructions from you.</li></ul></details></article>
   </div>
  </div>
 </section>
@@ -111,8 +120,16 @@
 <dialog id="event-dialog" aria-labelledby="detail-title">
  <div class="dialog-head"><p class="eyebrow" id="detail-tag">EVENT PREVIEW</p><form method="dialog"><button class="icon" type="submit" aria-label="Close event details">✕</button></form></div>
  <h2 id="detail-title"></h2><p id="detail-meta" class="caption"></p><p id="detail-body"></p>
- <div class="actions"><button class="btn" id="calendar" type="button">Download calendar preview <span aria-hidden="true">↗</span></button></div>
+ <div class="actions"><button class="btn" id="calendar" type="button">Download calendar preview <span aria-hidden="true">↗</span></button><button class="btn ghost" id="copy-event" type="button">Copy link</button></div>
+ <p id="copy-status" class="caption" role="status" hidden></p><input id="event-share-url" class="share-url" type="url" aria-label="Event link" readonly hidden>
  <p class="caption">Sample event only. Adding it does not register you.</p>
+</dialog>
+<dialog class="finder" id="site-finder" aria-labelledby="finder-title">
+ <div class="dialog-head"><h2 id="finder-title">Search DevCircle</h2><form method="dialog"><button class="icon" type="submit" aria-label="Close search">✕</button></form></div>
+ <label class="search finder-input"><span class="sr" id="finder-label">Search across DevCircle</span><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="finder-query" type="text" role="combobox" aria-labelledby="finder-label" aria-controls="finder-results" aria-autocomplete="list" aria-expanded="true" placeholder="Try Git, timer, or open source" autocomplete="off" spellcheck="false" autofocus></label>
+ <p id="finder-status" class="caption" role="status"></p>
+ <div id="finder-results" role="listbox" aria-label="Search results"></div>
+ <p class="finder-keys caption"><kbd>↑</kbd> <kbd>↓</kbd> Navigate <kbd>Enter</kbd> Open <kbd>Esc</kbd> Close</p>
 </dialog>
 <div class="sr" id="announce" role="status"></div>
 </body>
