@@ -1,7 +1,7 @@
 
 # DevCircle Landing Page 🚀
 
-A responsive tech club landing page built with **HTML + Tailwind CSS**. Features navbar, hero section, events, team, and join form.
+A responsive landing page for a fictional tech club built with **HTML + Tailwind CSS**. Features navbar, hero section, events, team, and join form.
 
 ## ✨ Live Demo
 [![Live Site](https://img.shields.io/badge/Live-https://vishnureddy--code.github.io/devcircle--landing/-blue?style=flat&logo=github)](https://vishnureddy-code.github.io/devcircle-landing/)
@@ -12,7 +12,7 @@ A responsive tech club landing page built with **HTML + Tailwind CSS**. Features
 - Hero section with call-to-action
 - Events cards grid
 - Team member showcase
-- Contact/join form
+- Static join form preview; no information is collected
 - Smooth hover effects
 
 ## 🛠 Tech Stack
@@ -40,4 +40,4 @@ devcircle-landing/
 ---
 
 **Made by [P. Vishnu Vardhan Reddy](https://github.com/vishnureddy-code)**  
-**1st Year CSE | Learning Web Development** 
+**B.Tech Computer Science Engineering, SRM IST · Class of 2029**
