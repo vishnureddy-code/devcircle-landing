@@ -6,6 +6,9 @@
     {kind:'Project',title:'Campus event finder',sub:'Build Lab · Frontend',text:'html css javascript search accessibility filter cards',target:'#project-campus'},
     {kind:'Project',title:'Study session timer',sub:'Build Lab · JavaScript',text:'pomodoro productivity break clock pause',target:'#project-timer'},
     {kind:'Project',title:'Open-source starter',sub:'Build Lab · GitHub',text:'git contribution first issue docs readme',target:'#project-starter'},
+    {kind:'Tool',title:'RepoPulse',sub:'Portfolio · GIT',text:'git history commit report rising cooling activity local',target:'#tool-repopulse'},
+    {kind:'Tool',title:'Campus Planner',sub:'Portfolio · STUDY',text:'python sqlite workload deadline schedule timetables student planner capacity',target:'#tool-campus-planner'},
+    {kind:'Tool',title:'API Shape Desk',sub:'Portfolio · JSON',text:'json api compare schema diff fields type frontend privacy offline',target:'#tool-api-shape-desk'},
     {kind:'Track',title:'Web development',sub:'Starter track · HTML, CSS, and JavaScript',text:'frontend responsive accessibility show next step',target:'#contact',track:'web'},
     {kind:'Track',title:'Problem solving',sub:'Starter track · DSA',text:'algorithms array strings coding show next step',target:'#contact',track:'problem'},
     {kind:'Track',title:'Open source',sub:'Starter track · Git and GitHub',text:'contributor documentation pull request show next step',target:'#contact',track:'opensource'}
