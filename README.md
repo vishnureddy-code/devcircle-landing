@@ -9,6 +9,7 @@ DevCircle is a fictional student developer club and a front-end portfolio demo.
 - Browse and sort six sample events, then return to your saved or recently opened events.
 - Open event details and copy a shareable event link or export an explicitly marked demo event as an .ics calendar file.
 - Try three project briefs, browse the FAQ, and pick a starter track.
+- Find three working [portfolio tools](https://vishnureddy-code.github.io/devcircle-landing/#tools) from search or the page. Their GitHub links use the official project names.
 - Switch themes or browse on mobile. The interactive controls work without an account.
 
 ## Run locally
