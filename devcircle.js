@@ -33,6 +33,7 @@ const storedRecent = read('recent',[]);
 let recent = Array.isArray(storedRecent) ? [...new Set(storedRecent.filter(id => events.some(event => event.id === id)))].slice(0,6) : [];
 let selectedEvent = null;
 let detailTrigger = null;
+let saveChangedInDialog = false;
 const search = $('#search');
 const list = $('#event-list');
 const dialog = $('#event-dialog');
@@ -59,17 +60,44 @@ function showSavedState(control, event) {
   control.setAttribute('aria-label', (active ? 'Unsave ' : 'Save ') + event.title);
   control.title = active ? 'Remove from saved events' : 'Save event';
 }
+function updateSavedPlan() {
+  $('#saved-count').textContent = saved.size;
+  $('#saved-plan').hidden = !onlySaved;
+  $('#saved-plan-count').textContent = saved.size
+    ? saved.size + (saved.size === 1 ? ' event saved' : ' events saved')
+    : 'Save an event to start your itinerary.';
+  $('#export-saved').disabled = saved.size === 0;
+}
+function toggleSaved(event) {
+  if (saved.has(event.id)) saved.delete(event.id); else saved.add(event.id);
+  write('saved',Array.from(saved));
+  $('#announce').textContent = event.title + (saved.has(event.id) ? ' saved.' : ' removed from saved events.');
+  updateSavedPlan();
+}
+function showDetailSavedState(event) {
+  const control = $('#save-detail');
+  const active = saved.has(event.id);
+  control.textContent = active ? '★ Saved' : '☆ Save event';
+  control.setAttribute('aria-pressed',String(active));
+}
+$('#save-detail').addEventListener('click', () => {
+  if (!selectedEvent) return;
+  toggleSaved(selectedEvent);
+  showDetailSavedState(selectedEvent);
+  for (const control of list.querySelectorAll('[data-save-id]')) {
+    if (control.dataset.saveId === selectedEvent.id) showSavedState(control,selectedEvent);
+  }
+  saveChangedInDialog = true;
+});
 function renderCard(event) {
   const card = element('article','event');
   const top = element('div','event-top');
   const badge = element('p','badge '+event.category.toLowerCase(),event.category);
   const save = button('icon','');
   showSavedState(save,event);
+  save.dataset.saveId = event.id;
   save.addEventListener('click', () => {
-    if (saved.has(event.id)) saved.delete(event.id); else saved.add(event.id);
-    write('saved',Array.from(saved));
-    $('#announce').textContent = event.title + (saved.has(event.id) ? ' saved.' : ' removed from saved events.');
-    $('#saved-count').textContent = saved.size;
+    toggleSaved(event);
     if (onlySaved) {
       render();
       ($('#event-list .icon') || $('#saved-only')).focus();
@@ -101,7 +129,7 @@ function render() {
     (!onlySaved || saved.has(event.id)) &&
     (!onlyRecent || recent.includes(event.id)) &&
     terms.every(term => [event.title,event.summary,event.detail,event.category,event.level].join(' ').toLowerCase().includes(term)));
-  $('#saved-count').textContent = saved.size;
+  updateSavedPlan();
   const sort = $('#event-order').value;
   if (onlyRecent && sort === 'default') matches.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));
   else if (sort === 'latest') matches.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
@@ -149,6 +177,8 @@ function openDetails(event,trigger,fromLink=false) {
   recent = [event.id,...recent.filter(id=>id!==event.id)].slice(0,6);
   write('recent',recent); updateResume();
   selectedEvent = event;
+  saveChangedInDialog = false;
+  showDetailSavedState(event);
   $('#copy-status').hidden = true; $('#event-share-url').hidden=true;
   detailTrigger = trigger;
   $('#detail-tag').textContent = event.category + ' / DEMO EVENT';
@@ -161,17 +191,17 @@ dialog.addEventListener('close', () => {
   if(selectedEvent && location.hash===eventHash(selectedEvent.id)) setHash(returnHash);
   const title=selectedEvent?.title;
   selectedEvent = null;
-  if(onlyRecent) {
+  if(onlyRecent || (onlySaved && saveChangedInDialog)) {
     const wasInList=detailTrigger && list.contains(detailTrigger);
     render();
     if(wasInList) {
       const restored=[...list.querySelectorAll('.text-btn')].find(x=>x.getAttribute('aria-label')==='Event details: '+title);
-      (restored||$('#recent-only')).focus();
+      (restored||$(onlyRecent ? '#recent-only' : '#saved-only')).focus();
       detailTrigger=null; return;
     }
   }
   if(detailTrigger?.isConnected) detailTrigger.focus();
-  else if(onlyRecent) $('#recent-only').focus();
+  else if(onlyRecent || onlySaved) $(onlyRecent ? '#recent-only' : '#saved-only').focus();
   detailTrigger = null;
 });
 $('#copy-event').addEventListener('click', async () => {
@@ -198,34 +228,22 @@ window.addEventListener('hashchange', () => {
     dialog.addEventListener('close',openSharedEvent,{once:true}); dialog.close();
   } else openSharedEvent();
 });
-function foldCalendarLine(line) {
-  const encoder = new TextEncoder();
-  let folded = '', bytes = 0;
-  for (const char of line) {
-    const length = encoder.encode(char).length;
-    if (bytes + length > 75) { folded += '\r\n '; bytes = 1; }
-    folded += char; bytes += length;
-  }
-  return folded;
-}
-$('#calendar').addEventListener('click', () => {
-  if (!selectedEvent) return;
-  const event = selectedEvent;
-  const dateStamp = date => date.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
-  const description = event.summary.replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/[\r\n]+/g,'\\n');
-  const calendar = [
-    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DevCircle//Portfolio Demo//EN','BEGIN:VEVENT',
-    'UID:'+event.id+'-2027@devcircle-demo.invalid','DTSTAMP:'+dateStamp(new Date()),
-    'DTSTART:'+dateStamp(new Date(event.date)),'DTEND:'+dateStamp(new Date(Date.parse(event.date)+event.duration*60000)),
-    'SUMMARY:[DEMO] '+event.title,'DESCRIPTION:Fictional event. No registration.\\n'+description,
-    'END:VEVENT','END:VCALENDAR',''
-  ].map(foldCalendarLine).join('\r\n');
+function downloadCalendar(items, filename) {
+  if (!items.length) return;
+  const calendar = DevCircleCalendar.makeCalendar(items);
   const url = URL.createObjectURL(new Blob([calendar],{type:'text/calendar;charset=utf-8'}));
   const link = element('a');
-  link.href = url; link.download = 'devcircle-demo-'+event.id+'.ics';
+  link.href = url; link.download = filename;
   document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url),1500);
-  $('#announce').textContent = 'Demo calendar file downloaded.';
+  $('#announce').textContent = items.length === 1 ? 'Demo calendar file downloaded.' : items.length+' saved demo events exported.';
+}
+$('#calendar').addEventListener('click', () => {
+  if (selectedEvent) downloadCalendar([selectedEvent],'devcircle-demo-'+selectedEvent.id+'.ics');
+});
+$('#export-saved').addEventListener('click', () => {
+  const items = events.filter(event=>saved.has(event.id)).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  downloadCalendar(items,'devcircle-demo-saved.ics');
 });
 $('#categories').addEventListener('click', ev => {
   const control = ev.target.closest('[data-category]');
