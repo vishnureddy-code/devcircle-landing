@@ -7,8 +7,9 @@
   <meta name="theme-color" content="#131512">
   <title>DevCircle — Build in good company</title>
   <link rel="icon" href="./devcircle.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./devcircle.css">
-  <script src="./devcircle.js" defer></script>
+  <link rel="stylesheet" href="./devcircle.css?v=3">
+  <script src="./calendar.js" defer></script>
+  <script src="./devcircle.js?v=3" defer></script>
   <script src="./discover.js?v=2" defer></script>
 </head>
 <body>
@@ -72,6 +73,10 @@
   <div class="chips" id="categories" aria-label="Filter events">
    <button class="chip" type="button" data-category="All" aria-pressed="true">All events</button><button class="chip" type="button" data-category="Workshop" aria-pressed="false">Workshops</button><button class="chip" type="button" data-category="Challenge" aria-pressed="false">Challenges</button><button class="chip" type="button" data-category="Meetup" aria-pressed="false">Meetups</button>
   </div>
+  <div class="saved-plan" id="saved-plan" hidden>
+   <div><p class="eyebrow">YOUR DEMO ITINERARY</p><p id="saved-plan-count"></p><p class="caption">Exports all saved sample events, regardless of search or category. Not a registration.</p></div>
+   <button class="btn ghost" id="export-saved" type="button" disabled>Download saved calendar <span aria-hidden="true">↓</span></button>
+  </div>
   <div class="result-row"><p id="results" class="caption results" role="status"></p><div class="results-actions"><button id="clear-recent" class="text-btn" type="button" hidden>Clear history</button><label class="sort"><span class="sr">Sort events</span><select id="event-order"><option value="default">Default order</option><option value="date">Date: earliest</option><option value="latest">Date: latest</option><option value="title">Title: A–Z</option></select></label></div></div>
  </div>
  <div id="event-list" class="cards"></div>
@@ -130,7 +135,7 @@
 <dialog id="event-dialog" aria-labelledby="detail-title">
  <div class="dialog-head"><p class="eyebrow" id="detail-tag">EVENT PREVIEW</p><form method="dialog"><button class="icon" type="submit" aria-label="Close event details">✕</button></form></div>
  <h2 id="detail-title"></h2><p id="detail-meta" class="caption"></p><p id="detail-body"></p>
- <div class="actions"><button class="btn" id="calendar" type="button">Download calendar preview <span aria-hidden="true">↗</span></button><button class="btn ghost" id="copy-event" type="button">Copy link</button></div>
+ <div class="actions"><button class="btn" id="calendar" type="button">Download calendar preview <span aria-hidden="true">↗</span></button><button class="btn ghost" id="save-detail" type="button" aria-pressed="false">☆ Save event</button><button class="btn ghost" id="copy-event" type="button">Copy link</button></div>
  <p id="copy-status" class="caption" role="status" hidden></p><input id="event-share-url" class="share-url" type="url" aria-label="Event link" readonly hidden>
  <p class="caption">Sample event only. Adding it does not register you.</p>
 </dialog>

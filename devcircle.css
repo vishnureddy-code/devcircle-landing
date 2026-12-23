@@ -125,3 +125,9 @@ kbd{display:inline-grid;place-items:center;min-width:22px;padding:1px 5px;border
 @media(pointer:coarse){.finder-keys{display:none}}
 .results-actions{display:flex;gap:8px;align-items:center}.results-actions .text-btn{font-size:.75rem;white-space:nowrap}
 @media(max-width:390px){.result-row{align-items:flex-start;flex-wrap:wrap;margin-bottom:9px}.result-row .results{margin-bottom:0}}
+
+/* Saved itinerary uses the existing card and action treatments. */
+.saved-plan{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.saved-plan .eyebrow{margin:0 0 5px;font-size:.68rem}.saved-plan #saved-plan-count{margin:0;font-weight:780}.saved-plan .caption{margin:5px 0 0}.saved-plan .btn:disabled{opacity:.55;transform:none}
+#save-detail[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+@media(max-width:520px){.saved-plan .btn{width:100%}}
