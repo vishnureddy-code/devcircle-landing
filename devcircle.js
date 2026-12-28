@@ -299,10 +299,58 @@ function renderTrack(value, save = false) {
   output.hidden = false;
   output.textContent = tracks[value] + (save && storageAvailable ? ' Saved in this browser.' : '');
 }
+// Remove only this demo's four storage keys, even if one removal fails.
+// The current page is reset independently of browser persistence.
+function resetLocalDemo() {
+  let cleared = true;
+  for (const name of ['saved','recent','theme','track']) {
+    try { localStorage.removeItem(key(name)); }
+    catch { cleared = false; }
+  }
+  storageAvailable = cleared;
+  saved.clear();
+  recent = [];
+  category = 'All';
+  onlySaved = false;
+  onlyRecent = false;
+  search.value = '';
+  $('#event-order').value = 'default';
+  themeTo('dark');
+  track.value = 'web';
+  $('#track-result').textContent = '';
+  $('#track-result').hidden = true;
+  updateFilters();
+  updateResume();
+  render();
+  return cleared;
+}
+const resetOpen = $('#reset-open');
+const resetConfirmation = $('#reset-confirmation');
+const resetStatus = $('#reset-status');
+function setResetConfirmation(open, focus = true) {
+  resetConfirmation.hidden = !open;
+  resetOpen.setAttribute('aria-expanded',String(open));
+  if (focus) (open ? $('#reset-cancel') : resetOpen).focus();
+}
+resetOpen.addEventListener('click', () => {
+  resetStatus.textContent = '';
+  setResetConfirmation(resetConfirmation.hidden);
+});
+$('#reset-cancel').addEventListener('click', () => setResetConfirmation(false));
+$('#local-data').addEventListener('toggle', () => {
+  if (!$('#local-data').open) setResetConfirmation(false,false);
+});
+$('#reset-confirm').addEventListener('click', () => {
+  const cleared = resetLocalDemo();
+  setResetConfirmation(false);
+  resetStatus.textContent = cleared
+    ? 'Demo data cleared. Downloaded calendars are unchanged.'
+    : 'Demo reset in this tab, but browser storage could not be fully cleared. Previous choices may return after reload.';
+});
 renderTrack(read('track',null));
 $('#track-go').addEventListener('click',() => renderTrack(track.value,true));
 render();
 updateResume();
 openSharedEvent();
 root.classList.add('enhanced');
-for (const id of ['theme','menu','track-panel','event-controls']) $('#'+id).hidden = false;
+for (const id of ['theme','menu','track-panel','event-controls','reset-panel']) $('#'+id).hidden = false;
