@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#131512">
   <title>DevCircle — Build in good company</title>
   <link rel="icon" href="./devcircle.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./devcircle.css?v=3">
+  <link rel="stylesheet" href="./devcircle.css?v=4">
   <script src="./calendar.js" defer></script>
-  <script src="./devcircle.js?v=3" defer></script>
+  <script src="./devcircle.js?v=4" defer></script>
   <script src="./discover.js?v=2" defer></script>
 </head>
 <body>
@@ -112,7 +112,17 @@
   <div class="faq">
    <details><summary>Is DevCircle a real club?</summary><p>No. It’s a portfolio project for a fictional student developer community. The events are examples, not actual registrations.</p></details>
    <details><summary>Do I need coding experience?</summary><p>The starter tracks and beginner briefs assume no club experience. You can try a track without an account.</p></details>
-   <details><summary>What happens when I save something?</summary><p>Saved events, theme preference, and your track stay in this browser if local storage is available. No account, analytics, or personal details are sent by these features.</p></details>
+   <details id="local-data"><summary>What happens when I save something?</summary><p>Saved events, recently opened events, theme preference, and your track stay in this browser if local storage is available. No account, analytics, or personal details are sent by these features.</p>
+    <div id="reset-panel" hidden>
+     <p class="caption">Using a shared device? Reset this demo without clearing other sites’ data or downloaded calendars.</p>
+     <button class="btn ghost" id="reset-open" type="button" aria-controls="reset-confirmation" aria-expanded="false">Reset demo data</button>
+     <div id="reset-confirmation" class="reset-confirmation" hidden>
+      <p>Clear saved events, recent history, theme and starter track from this browser? This cannot be undone.</p>
+      <div class="actions"><button class="btn" id="reset-confirm" type="button">Clear demo data</button><button class="btn ghost" id="reset-cancel" type="button">Cancel</button></div>
+     </div>
+     <p id="reset-status" class="caption" role="status"></p>
+    </div>
+   </details>
    <details><summary>Can I see how the site is built?</summary><p>Yes. The <a href="https://github.com/vishnureddy-code/devcircle-landing">GitHub repository</a> contains the HTML, CSS, and JavaScript and explains how to run the demo locally.</p></details>
   </div>
  </div>
